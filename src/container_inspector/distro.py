@@ -311,11 +311,13 @@ class Distro(object):
     )
 
     def is_debian_based(self):
-        return (
-            self.identifier == "debian"
-            or self.identifier == "ubuntu"
-            or (self.id_like and "debian" in (self.id_like or ""))
-        )
+        if self.identifier in ("debian", "ubuntu"):
+            return True
+        # Parsed os-release values may be lists; also accept the raw string.
+        id_like = self.id_like or []
+        if isinstance(id_like, str):
+            id_like = id_like.split()
+        return "debian" in id_like or "ubuntu" in id_like
 
     def to_dict(self):
         return attr.asdict(self)
