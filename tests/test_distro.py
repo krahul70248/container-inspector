@@ -87,3 +87,23 @@ class TestDistro(FileBasedTesting):
             Distro.from_rootfs(test_dir, base_distro=base)
         except Exception as e:
             assert str(e) == "Inconsistent base distro OS: freebsd and found distro OS : windows"
+
+    def test_is_debian_based_matches_os_identifiers(self):
+        cases = [
+            ("debian", None, True),
+            ("ubuntu", None, True),
+            ("derivative", ["ubuntu"], True),
+            ("derivative", ["ubuntu", "debian"], True),
+            ("derivative", ["debian"], True),
+            ("derivative", "ubuntu", True),
+            ("derivative", "ubuntu  debian", True),
+            ("derivative", "not-debian", False),
+            ("derivative", ["not-debian"], False),
+            ("fedora", "rhel fedora", False),
+            ("unknown", None, False),
+            ("unknown", [], False),
+            ("unknown", "", False),
+        ]
+        for identifier, id_like, expected in cases:
+            distro = Distro(identifier=identifier, id_like=id_like)
+            assert distro.is_debian_based() is expected, (identifier, id_like)
